@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NO GST Counter Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/nogst.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <main class="app-shell">
+    <section id="login-panel" class="login-panel">
+      <div class="login-card">
+        <p class="eyebrow">Counter Panel</p>
+        <h1>NO GST Dashboard</h1>
+        <p class="login-copy">Sign in with the same account set from the root credentials file.</p>
+        <form id="login-form" class="login-form">
+          <label>
+            <span>Username</span>
+            <input id="username" name="username" type="text" autocomplete="username" required>
+          </label>
+          <label>
+            <span>Password</span>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+          </label>
+          <button type="submit">Sign In</button>
+          <p id="login-error" class="error-text"></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="dashboard" class="dashboard hidden">
+      <aside class="sidebar">
+        <div class="brand-block">
+          <p class="eyebrow">Counter Tools</p>
+          <h2>NO GST</h2>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button id="online-users-nav-link" class="nav-link active" data-view="online-users" type="button">Online Users</button>
+          <button id="transactions-nav-link" class="nav-link" data-view="transactions" type="button">NO GST Transactions</button>
+          <button id="settings-nav-link" class="nav-link hidden" data-view="settings" type="button">Settings</button>
+        </nav>
+
+        <button id="logout-button" type="button" class="logout-link">Log Out</button>
+      </aside>
+
+      <div class="dashboard-main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Live Panel</p>
+            <h1 id="page-title">Online Users</h1>
+          </div>
+          <div id="auth-status" class="status-chip"></div>
+        </header>
+
+        <section id="online-users-view" class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h3>Singapore Online Users</h3>
+              <p>Online users from PostgreSQL since the latest 6:00 AM reset.</p>
+            </div>
+            <div class="actions">
+              <button id="refresh-online-users-button" type="button" class="ghost-button">Refresh</button>
+            </div>
+          </div>
+
+          <form id="online-users-search-form" class="search-bar">
+            <label>
+              <span>Name</span>
+              <input id="online-users-search-name" type="text" placeholder="Search name">
+            </label>
+            <label>
+              <span>UID</span>
+              <input id="online-users-search-uid" type="text" placeholder="Search uid">
+            </label>
+            <div class="search-actions">
+              <button type="submit" class="ghost-button">Search</button>
+              <button id="clear-online-users-search-button" type="button" class="ghost-button secondary">Clear</button>
+            </div>
+          </form>
+
+          <div class="table-meta">
+            <span id="online-users-status">Loading data...</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Picture</th>
+                  <th>Name</th>
+                  <th>UID</th>
+                  <th>User Acc</th>
+                  <th>Crystal</th>
+                  <th>Last Seen</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="online-users-body"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination-bar">
+            <button id="online-users-prev-button" type="button" class="ghost-button secondary">Previous</button>
+            <div id="online-users-pagination-status"></div>
+            <button id="online-users-next-button" type="button" class="ghost-button secondary">Next</button>
+          </div>
+        </section>
+
+        <section id="transactions-view" class="panel-card hidden">
+          <div class="panel-head">
+            <div>
+              <h3>BGM_NO_GST Transactions</h3>
+              <p>Crystal topups stored with `trans_type = BGM_NO_GST`.</p>
+            </div>
+            <div class="actions header-button-row">
+              <button id="refresh-transactions-button" type="button" class="ghost-button">Refresh</button>
+              <button id="export-transactions-button" type="button" class="ghost-button">Export CSV</button>
+            </div>
+          </div>
+
+          <form id="transactions-filter-form" class="search-bar search-bar-wide">
+            <label>
+              <span>Name</span>
+              <input id="transactions-filter-name" type="text" placeholder="Search name">
+            </label>
+            <label>
+              <span>UID</span>
+              <input id="transactions-filter-uid" type="text" placeholder="Search uid">
+            </label>
+            <label>
+              <span>Start Date</span>
+              <input id="transactions-filter-start-date" type="date">
+            </label>
+            <label>
+              <span>End Date</span>
+              <input id="transactions-filter-end-date" type="date">
+            </label>
+            <div class="search-actions">
+              <button type="submit" class="ghost-button">Apply</button>
+              <button id="clear-transactions-filter-button" type="button" class="ghost-button secondary">Clear</button>
+            </div>
+          </form>
+
+          <div class="table-meta">
+            <span id="transactions-status">Loading data...</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Picture</th>
+                  <th>Name</th>
+                  <th>UID</th>
+                  <th>Amount</th>
+                  <th>Balance Before</th>
+                  <th>Balance After</th>
+                  <th>Remark</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="transactions-body"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination-bar">
+            <button id="transactions-prev-button" type="button" class="ghost-button secondary">Previous</button>
+            <div id="transactions-pagination-status"></div>
+            <button id="transactions-next-button" type="button" class="ghost-button secondary">Next</button>
+          </div>
+        </section>
+
+        <section id="settings-view" class="panel-card settings-card hidden">
+          <div class="panel-head">
+            <div>
+              <h3>Security PIN</h3>
+              <p>Change the shared 4-digit PIN used for topups.</p>
+            </div>
+          </div>
+
+          <form id="settings-pin-form" class="settings-form">
+            <label>
+              <span>Current PIN</span>
+              <input id="settings-current-pin" type="password" inputmode="numeric" maxlength="4" required>
+            </label>
+            <label>
+              <span>New PIN</span>
+              <input id="settings-new-pin" type="password" inputmode="numeric" maxlength="4" required>
+            </label>
+            <label>
+              <span>Confirm New PIN</span>
+              <input id="settings-confirm-pin" type="password" inputmode="numeric" maxlength="4" required>
+            </label>
+            <div class="settings-actions">
+              <button id="settings-pin-submit-button" type="submit" class="ghost-button">Save PIN</button>
+            </div>
+            <p id="settings-pin-status" class="modal-status hidden"></p>
+          </form>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div id="topup-modal" class="modal hidden">
+    <div class="modal-card">
+      <p class="eyebrow">NO GST Topup</p>
+      <h3 id="topup-modal-title">Topup User</h3>
+      <p id="topup-modal-subtitle" class="modal-copy"></p>
+
+      <form id="topup-form" class="modal-form">
+        <label>
+          <span>Crystal Amount</span>
+          <input id="topup-amount" type="number" min="0.01" step="0.01" required>
+        </label>
+        <label>
+          <span>Remark</span>
+          <textarea id="topup-remark" rows="3" required></textarea>
+        </label>
+        <label>
+          <span>4-Digit PIN</span>
+          <input id="topup-pin" type="password" inputmode="numeric" maxlength="4" required>
+        </label>
+        <p id="topup-modal-status" class="modal-status hidden"></p>
+        <div class="modal-actions">
+          <button id="topup-submit-button" type="submit" class="ghost-button">Confirm Topup</button>
+          <button id="close-topup-modal-button" type="button" class="ghost-button secondary">Close</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

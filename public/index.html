@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crystal Admin Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <main class="app-shell">
+      <section class="login-panel" id="login-panel">
+        <div class="login-card">
+          <p class="eyebrow">Crystal Control</p>
+          <h1>Admin Login</h1>
+          <p class="subcopy">Temporary access for internal review.</p>
+
+          <form id="login-form" class="login-form">
+            <label>
+              <span>ID</span>
+              <input type="text" name="username" autocomplete="username" placeholder="admin" required>
+            </label>
+
+            <label>
+              <span>Password</span>
+              <input type="password" name="password" autocomplete="current-password" placeholder="admin" required>
+            </label>
+
+            <button type="submit">Sign In</button>
+            <p class="helper-text">Login credentials are loaded from <strong>admin-credentials.json</strong> in the project root. Accounts: <strong>admin</strong>, <strong>admin01</strong>, <strong>counter01</strong>.</p>
+            <p class="error-text" id="login-error"></p>
+          </form>
+        </div>
+      </section>
+
+      <section class="dashboard hidden" id="dashboard">
+        <aside class="sidebar">
+          <div class="brand-block">
+            <p class="eyebrow">Admin Panel</p>
+            <h2>Crystal Desk</h2>
+          </div>
+
+          <nav class="sidebar-nav">
+            <button class="nav-link active" type="button" data-view="crystal-users">User Possesed Crystal</button>
+            <button class="nav-link" type="button" data-view="girls">Girls</button>
+            <button class="nav-link" type="button" data-view="counter-topup">Online Available Users</button>
+            <button class="nav-link" type="button" data-view="fomopay-invoices">Fomopay Invoices</button>
+            <button class="nav-link" id="settings-nav-link" type="button" data-view="settings">Settings</button>
+          </nav>
+
+          <button class="logout-link" id="logout-button" type="button">Log Out</button>
+        </aside>
+
+        <div class="dashboard-main">
+          <header class="topbar">
+            <div>
+              <p class="eyebrow">Dashboard</p>
+              <h1 id="page-title">Crystal Users</h1>
+            </div>
+
+            <div class="status-chip" id="auth-status">Signed in as admin</div>
+          </header>
+
+          <section class="panel-card" id="crystal-users-view">
+            <div class="panel-head">
+              <div>
+                <h3>User Possesed Crystal</h3>
+                <p>Users from `user_currency` with `country_id = 3` and `currency_type = CRYSTAL`.</p>
+              </div>
+
+              <div class="actions">
+                <button class="ghost-button" id="export-button" type="button">Export</button>
+                <button class="ghost-button" id="refresh-button" type="button">Refresh</button>
+              </div>
+            </div>
+
+            <form class="search-bar" id="search-form">
+              <label>
+                <span>Name</span>
+                <input type="text" id="search-name" placeholder="Search by first name">
+              </label>
+
+              <label>
+                <span>UUID</span>
+                <input type="text" id="search-uuid" placeholder="Search by uuid">
+              </label>
+
+              <div class="search-actions">
+                <button class="ghost-button" type="submit">Search</button>
+                <button class="ghost-button secondary" id="clear-search-button" type="button">Clear</button>
+              </div>
+            </form>
+
+            <div class="table-meta">
+              <span id="table-status">Loading data...</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User Currency ID</th>
+                    <th>User ID</th>
+                    <th>Name</th>
+                    <th>UUID</th>
+                    <th>Mobile Number</th>
+                    <th>Thumbnail Preview</th>
+                    <th>Balance</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="crystal-users-body"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-bar">
+              <button class="ghost-button secondary" id="crystal-prev-button" type="button">Previous</button>
+              <span id="crystal-pagination-status">Page 1</span>
+              <button class="ghost-button secondary" id="crystal-next-button" type="button">Next</button>
+            </div>
+          </section>
+
+          <section class="panel-card hidden" id="settings-view">
+            <div class="panel-head">
+              <div>
+                <h3>Admin Settings</h3>
+                <p>Change the shared 4-digit security PIN used for crystal add, minus, and counter topup actions.</p>
+              </div>
+            </div>
+
+            <form class="settings-form" id="settings-pin-form">
+              <label>
+                <span>Current PIN</span>
+                <input type="password" id="settings-current-pin" inputmode="numeric" maxlength="4" placeholder="1234" required>
+              </label>
+
+              <label>
+                <span>New PIN</span>
+                <input type="password" id="settings-new-pin" inputmode="numeric" maxlength="4" placeholder="1234" required>
+              </label>
+
+              <label>
+                <span>Confirm New PIN</span>
+                <input type="password" id="settings-confirm-pin" inputmode="numeric" maxlength="4" placeholder="1234" required>
+              </label>
+
+              <div class="actions">
+                <button class="ghost-button" id="settings-pin-submit-button" type="submit">Update PIN</button>
+              </div>
+            </form>
+
+            <p class="modal-status hidden" id="settings-pin-status">Updating PIN...</p>
+          </section>
+
+          <section class="panel-card hidden" id="counter-topup-view">
+            <div class="panel-head">
+              <div>
+                <h3>Online Available Users</h3>
+                <p>Recent Singapore online users from PostgreSQL since the latest 6:00 AM reset, joined to `users` for name, picture, and girls status.</p>
+              </div>
+
+              <div class="actions">
+                <button class="ghost-button" id="refresh-counter-topup-button" type="button">Refresh</button>
+              </div>
+            </div>
+
+            <form class="search-bar" id="counter-topup-search-form">
+              <label>
+                <span>Name</span>
+                <input type="text" id="counter-topup-search-name" placeholder="Search by name">
+              </label>
+
+              <label>
+                <span>UID</span>
+                <input type="text" id="counter-topup-search-uid" placeholder="Search by uid">
+              </label>
+
+              <div class="search-actions">
+                <button class="ghost-button" type="submit">Search</button>
+                <button class="ghost-button secondary" id="clear-counter-topup-search-button" type="button">Clear</button>
+              </div>
+            </form>
+
+            <div class="table-meta">
+              <span id="counter-topup-status">Loading data...</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>UID</th>
+                    <th>User Acc</th>
+                    <th>Name</th>
+                    <th>Picture Preview</th>
+                    <th>Crystal</th>
+                    <th>Girls</th>
+                    <th>Last Online</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="counter-topup-body"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-bar">
+              <button class="ghost-button secondary" id="counter-topup-prev-button" type="button">Previous</button>
+              <span id="counter-topup-pagination-status">Page 1</span>
+              <button class="ghost-button secondary" id="counter-topup-next-button" type="button">Next</button>
+            </div>
+          </section>
+
+          <section class="panel-card hidden" id="girls-view">
+            <div class="panel-head">
+              <div>
+                <h3>Girls Listing</h3>
+                <p>PostgreSQL `users` records where `girls = true`.</p>
+              </div>
+
+              <div class="actions">
+                <button class="ghost-button" id="refresh-girls-button" type="button">Refresh</button>
+              </div>
+            </div>
+
+            <div class="table-meta">
+              <span id="girls-status">Loading data...</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Picture Preview</th>
+                    <th>Name</th>
+                    <th>UID</th>
+                    <th>Girls</th>
+                    <th>Last Online</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="girls-body"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-bar">
+              <button class="ghost-button secondary" id="girls-prev-button" type="button">Previous</button>
+              <span id="girls-pagination-status">Page 1</span>
+              <button class="ghost-button secondary" id="girls-next-button" type="button">Next</button>
+            </div>
+          </section>
+
+          <section class="panel-card hidden" id="fomopay-invoices-view">
+            <div class="panel-head">
+              <div>
+                <h3>Fomopay Invoice Listing</h3>
+                <p>PostgreSQL rows from `fomopayinvoice` where `date &gt; 1770307197`, joined to `users` by `uid`.</p>
+              </div>
+
+              <div class="actions">
+                <button class="ghost-button" id="refresh-fomopay-button" type="button">Refresh</button>
+              </div>
+            </div>
+
+            <form class="search-bar" id="fomopay-search-form">
+              <label>
+                <span>Name</span>
+                <input type="text" id="fomopay-search-name" placeholder="Search by name">
+              </label>
+
+              <label>
+                <span>UID</span>
+                <input type="text" id="fomopay-search-uid" placeholder="Search by uid">
+              </label>
+
+              <label>
+                <span>Order ID</span>
+                <input type="text" id="fomopay-search-orderid" placeholder="Search by order id">
+              </label>
+
+              <label>
+                <span>Start Date</span>
+                <input type="date" id="fomopay-search-start-date">
+              </label>
+
+              <label>
+                <span>End Date</span>
+                <input type="date" id="fomopay-search-end-date">
+              </label>
+
+              <div class="search-actions">
+                <button class="ghost-button" type="submit">Search</button>
+                <button class="ghost-button secondary" id="clear-fomopay-search-button" type="button">Clear</button>
+              </div>
+            </form>
+
+            <div class="table-meta">
+              <span id="fomopay-status">Loading data...</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>FOMO ORDER ID</th>
+                    <th>User ID</th>
+                    <th>Name</th>
+                    <th>Picture Preview</th>
+                    <th>SGD AMOUNT</th>
+                    <th>CRYSTAL GAINED</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="fomopay-body"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-bar">
+              <button class="ghost-button secondary" id="fomopay-prev-button" type="button">Previous</button>
+              <span id="fomopay-pagination-status">Page 1</span>
+              <button class="ghost-button secondary" id="fomopay-next-button" type="button">Next</button>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <div class="modal-backdrop hidden" id="export-modal">
+      <div class="modal-card">
+        <p class="eyebrow">Export Users</p>
+        <h3>Choose export scope</h3>
+        <p class="modal-copy">Download crystal users as CSV, either the full list or only the filtered result you are viewing now.</p>
+
+        <div class="modal-actions">
+          <button class="ghost-button" id="export-filtered-button" type="button">Current Filtered Users</button>
+          <button class="ghost-button" id="export-all-button" type="button">All Users</button>
+        </div>
+
+        <button class="text-button" id="close-export-modal-button" type="button">Cancel</button>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="crystal-adjust-modal">
+      <div class="modal-card">
+        <p class="eyebrow">Adjust Crystal</p>
+        <h3 id="crystal-adjust-title">Update balance</h3>
+        <p class="modal-copy" id="crystal-adjust-subtitle">Apply an admin balance adjustment and save the remark into the transaction record.</p>
+
+        <form id="crystal-adjust-form" class="modal-form">
+          <label>
+            <span>Amount</span>
+            <input type="number" id="crystal-adjust-amount" min="0.01" step="0.01" placeholder="0.00" required>
+          </label>
+
+          <label>
+            <span>Remark</span>
+            <textarea id="crystal-adjust-remark" rows="4" placeholder="Reason for this adjustment" required></textarea>
+          </label>
+
+          <label>
+            <span>4-Digit PIN</span>
+            <input type="password" id="crystal-adjust-pin" inputmode="numeric" maxlength="4" placeholder="1234" required>
+          </label>
+
+          <div class="modal-actions">
+            <button class="ghost-button" id="crystal-adjust-submit-button" type="submit">Confirm</button>
+          </div>
+        </form>
+
+        <p class="modal-status hidden" id="crystal-adjust-status">Processing request...</p>
+
+        <button class="text-button" id="close-crystal-adjust-modal-button" type="button">Cancel</button>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="crystal-ledger-modal">
+      <div class="modal-card modal-card-wide">
+        <button class="modal-dismiss-button" id="dismiss-crystal-ledger-modal-button" type="button" aria-label="Close ledger modal">×</button>
+        <p class="eyebrow">Crystal Ledger</p>
+        <h3 id="crystal-ledger-title">Transaction History</h3>
+        <p class="modal-copy" id="crystal-ledger-subtitle">Review transaction history for this crystal wallet.</p>
+
+        <form class="search-bar modal-search-bar" id="crystal-ledger-filter-form">
+          <label>
+            <span>Transaction Mode</span>
+            <select id="crystal-ledger-trans-mode">
+              <option value="">All</option>
+              <option value="CREDIT">Credit</option>
+              <option value="DEBIT">Debit</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Start Date</span>
+            <input type="date" id="crystal-ledger-start-date">
+          </label>
+
+          <label>
+            <span>End Date</span>
+            <input type="date" id="crystal-ledger-end-date">
+          </label>
+
+          <div class="search-actions">
+            <button class="ghost-button" type="submit">Apply</button>
+            <button class="ghost-button secondary" id="clear-crystal-ledger-filter-button" type="button">Clear</button>
+          </div>
+        </form>
+
+        <div class="actions modal-actions-inline">
+          <button class="ghost-button" id="export-crystal-ledger-button" type="button">Export CSV</button>
+        </div>
+
+        <div class="table-meta">
+          <span id="crystal-ledger-status">Loading transactions...</span>
+        </div>
+
+        <div class="table-wrap modal-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Type</th>
+                <th>Mode</th>
+                <th>Amount</th>
+                <th>Before</th>
+                <th>After</th>
+                <th>Time</th>
+                <th>Remark</th>
+              </tr>
+            </thead>
+            <tbody id="crystal-ledger-body"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination-bar">
+          <button class="ghost-button secondary" id="crystal-ledger-prev-button" type="button">Previous</button>
+          <span id="crystal-ledger-pagination-status">Page 1</span>
+          <button class="ghost-button secondary" id="crystal-ledger-next-button" type="button">Next</button>
+        </div>
+
+        <button class="text-button" id="close-crystal-ledger-modal-button" type="button">Close</button>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="counter-topup-modal">
+      <div class="modal-card">
+        <p class="eyebrow">Counter Topup</p>
+        <h3 id="counter-topup-modal-title">Topup User</h3>
+        <p class="modal-copy" id="counter-topup-modal-subtitle">Apply a crystal topup with a required remark.</p>
+
+        <form id="counter-topup-form" class="modal-form">
+          <label>
+            <span>Amount</span>
+            <input type="number" id="counter-topup-amount" min="0.01" step="0.01" placeholder="0.00" required>
+          </label>
+
+          <label>
+            <span>Remark</span>
+            <textarea id="counter-topup-remark" rows="4" placeholder="Reason for this topup" required></textarea>
+          </label>
+
+          <label>
+            <span>4-Digit PIN</span>
+            <input type="password" id="counter-topup-pin" inputmode="numeric" maxlength="4" placeholder="1234" required>
+          </label>
+
+          <div class="modal-actions">
+            <button class="ghost-button" id="counter-topup-submit-button" type="submit">Confirm Topup</button>
+          </div>
+        </form>
+
+        <p class="modal-status hidden" id="counter-topup-modal-status">Processing request...</p>
+
+        <button class="text-button" id="close-counter-topup-modal-button" type="button">Cancel</button>
+      </div>
+    </div>
+
+    <div class="toast hidden" id="copy-toast" role="status" aria-live="polite"></div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
